@@ -1,0 +1,6 @@
+I am an Engineering Leader with 30 years of experience in Software. 
+My expertise includes Leadership, Scaling technology and organizations.
+
+Currently, I'm focused on AI projects including deploying to production, LLMs, RAG, Fine Tuning models, Agents.
+
+My background includes scaling technology with microserices, AI agents, deploying to AWS, Kubernetes, AWS services, React frontends, NoSQL and SQL databases, mentoring and growing people and teams.

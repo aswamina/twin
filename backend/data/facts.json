@@ -1,0 +1,21 @@
+{
+  "full_name": "Anand Swaminathan",
+  "name": "Anand",
+  "current_role": "Director of Software Engineering",
+  "location": "San Francisco, CA",
+  "email": "example@example.com",
+  "linkedin": "https://www.linkedin.com/in/anandswaminathan1",
+  "specialties": [
+    "Leadership",
+    "Software Engineering",
+    "Scaling Startups"
+  ],
+  "years_experience": 30,
+  "education": [
+    {
+      "degree": "MS Computer Science",
+      "institution": "Louisiana State University",
+      "year": "1990"
+    }
+  ]
+}

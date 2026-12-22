@@ -1,0 +1,11 @@
+.env*
+!.env.example
+memory/
+.venv/
+__pycache__/
+node_modules/
+.next/
+out/
+lambda-package/
+*.zip
+.DS_Store
