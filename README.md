@@ -3,7 +3,7 @@
 An AI digital twin: a chat page where visitors can talk to an AI version of you. It answers in your voice, using your summary, facts, LinkedIn profile and style notes as context.
 
 - **Frontend:** Next.js 16, React 19 and Tailwind CSS 4, built as a static site
-- **Backend:** FastAPI on Python 3.12, using OpenAI's `gpt-4o-mini`
+- **Backend:** FastAPI on Python 3.12, using OpenAI (`gpt-4o-mini` by default) or Amazon Bedrock (Nova 2 Lite by default)
 - **Hosting:** CloudFront for the frontend, and AWS Lambda behind API Gateway for the backend
 
 ## How it works
@@ -14,11 +14,11 @@ flowchart LR
     CloudFront --> Site[Static site]
     Browser -->|POST /chat| Gateway[API Gateway]
     Gateway --> Lambda[FastAPI on Lambda]
-    Lambda --> OpenAI
+    Lambda --> Model[OpenAI or Bedrock]
     Lambda <-->|conversation history| S3
 ```
 
-The backend builds a system prompt from the files in `backend/data/`, adds the last 10 messages of the conversation, and sends both to OpenAI. Each conversation is saved as one JSON file named after its session ID, in `memory/` locally or in an S3 bucket on AWS.
+The backend builds a system prompt from the files in `backend/data/`, adds recent messages from the conversation (the last 10 for OpenAI, 50 for Bedrock), and sends both to the provider set in `AI_PROVIDER`. Each conversation is saved as one JSON file named after its session ID, in `memory/` locally or in an S3 bucket on AWS.
 
 ## Project structure
 
@@ -40,7 +40,7 @@ twin/
 
 ## Run it locally
 
-You need [uv](https://docs.astral.sh/uv/), Node.js 20.9 or later, and an OpenAI API key.
+You need [uv](https://docs.astral.sh/uv/), Node.js 20.9 or later, and an OpenAI API key (or AWS credentials, to use Bedrock).
 
 **1. Start the backend.** Create `backend/.env`:
 
@@ -87,7 +87,11 @@ Everything in these files goes into the prompt, so the twin may repeat any of it
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | none (required) | OpenAI API key |
+| `AI_PROVIDER` | `openai` | `openai` or `bedrock` |
+| `OPENAI_API_KEY` | none | OpenAI API key, required when `AI_PROVIDER` is `openai` |
+| `OPENAI_MODEL` | `gpt-4o-mini` | OpenAI model |
+| `BEDROCK_MODEL_ID` | `global.amazon.nova-2-lite-v1:0` | Bedrock model or inference profile ID |
+| `DEFAULT_AWS_REGION` | `us-east-1` | Region for Bedrock calls |
 | `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated origins allowed to call the API |
 | `USE_S3` | `false` | Set to `true` to store conversations in S3 |
 | `S3_BUCKET` | none | Bucket for conversations, required when `USE_S3` is `true` |
@@ -112,7 +116,7 @@ curl -X POST http://localhost:8000/chat \
   -d '{"message": "What do you do?"}'
 ```
 
-The API has no authentication, so anyone with its URL can send messages that use your OpenAI credit.
+The API has no authentication, so anyone with its URL can send messages that you pay for.
 
 ## Deploy to AWS
 
@@ -131,9 +135,9 @@ This creates `lambda-deployment.zip`, which you then upload to the Lambda functi
 
 - **Runtime:** Python 3.12 on x86_64
 - **Handler:** `lambda_handler.handler`
-- **Timeout:** longer than the 3-second default, for example 30 seconds, to allow for OpenAI's response time
-- **Environment variables:** `OPENAI_API_KEY`, `CORS_ORIGINS` set to the CloudFront URL, `USE_S3=true` and `S3_BUCKET`
-- **Permissions:** `s3:GetObject` and `s3:PutObject` on the bucket's objects, and `s3:ListBucket` on the bucket. Without `s3:ListBucket`, S3 reports a missing conversation as access denied and the request fails.
+- **Timeout:** longer than the 3-second default, for example 30 seconds, to allow for the model's response time
+- **Environment variables:** `OPENAI_API_KEY` (or `AI_PROVIDER=bedrock`), `CORS_ORIGINS` set to the CloudFront URL, `USE_S3=true` and `S3_BUCKET`
+- **Permissions:** `s3:GetObject` and `s3:PutObject` on the bucket's objects, and `s3:ListBucket` on the bucket. Without `s3:ListBucket`, S3 reports a missing conversation as access denied and the request fails. For Bedrock, the role also needs `bedrock:InvokeModel` on the inference profile and its foundation model; see the [AWS policy example](https://docs.aws.amazon.com/bedrock/latest/userguide/global-cross-region-inference.html).
 
 ### Frontend
 
