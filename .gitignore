@@ -40,15 +40,21 @@ lambda-package/
 node_modules/
 out/
 .next/
+*.log
 
 # Python
 __pycache__/
 *.pyc
 .venv/
 uv.lock
+venv/
 
 # IDE
 .vscode/
 .idea/
 *.swp
 .DS_Store
+Thumbs.db
+
+#AWS
+.aws/
