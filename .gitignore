@@ -1,11 +1,54 @@
-.env*
-!.env.example
+# Memory
 memory/
-.venv/
-__pycache__/
-node_modules/
-.next/
-out/
-lambda-package/
+
+# Zip files
 *.zip
+.DS_Store
+
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+terraform.tfstate.d/
+tfplan
+*.tfvars
+!terraform.tfvars
+!prod.tfvars
+
+# Lock files
+*.lock
+*.lock.*
+*.lock.json
+*.lock.yaml
+*.lock.yml
+*.lock.toml
+*.lock.toml.lock
+# Keep the Terraform provider versions in git
+!.terraform.lock.hcl
+
+# Lambda packages
+lambda-deployment.zip
+lambda-package/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+out/
+.next/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+uv.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
 .DS_Store
