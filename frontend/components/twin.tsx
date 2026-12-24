@@ -173,16 +173,14 @@ export default function Twin() {
                     </div>
 
                     {/* The visitor's picture */}
-                    <div className="flex items-center gap-3">
-                        {visitorAvatar && (
-                            <button
-                                type="button"
-                                onClick={removeVisitorAvatar}
-                                className="text-xs text-slate-300 hover:text-white underline cursor-pointer"
-                            >
-                                Remove
-                            </button>
-                        )}
+                    <div className="flex shrink-0 items-center gap-3">
+                        <button
+                            type="button"
+                            onClick={visitorAvatar ? removeVisitorAvatar : () => fileInputRef.current?.click()}
+                            className="text-xs text-slate-300 hover:text-white underline cursor-pointer"
+                        >
+                            {visitorAvatar ? 'Remove' : 'Add photo'}
+                        </button>
                         <button
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
