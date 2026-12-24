@@ -28,7 +28,7 @@ locals {
   # GitHub repositories created after July 15, 2026 identify themselves to AWS
   # as owner@owner-id/repo@repo-id. The IDs come from
   # https://api.github.com/repos/aswamina/twin
-  github_repository = "aswamina@9165565/twin@1507498131"
+  github_repository = "aswamina@9165565/twin@1510565151"
 
   account_id = data.aws_caller_identity.current.account_id
 
