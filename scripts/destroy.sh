@@ -18,6 +18,10 @@ echo "🗑️ Preparing to destroy ${PROJECT_NAME}-${ENVIRONMENT} infrastructure
 # Navigate to terraform directory
 cd "$(dirname "$0")/../terraform"
 
+# Connect to the Terraform state in S3 (see terraform/backend.tf)
+AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+terraform init -input=false -backend-config="bucket=twin-terraform-state-${AWS_ACCOUNT_ID}"
+
 # Check if workspace exists (match the whole name, not part of it)
 if ! terraform workspace list | sed 's/^[* ]*//' | grep -qx "$ENVIRONMENT"; then
     echo "❌ Error: Workspace '$ENVIRONMENT' does not exist"
@@ -36,18 +40,17 @@ if [ -n "$DEPLOYED" ] && [ "$DEPLOYED" != "${PROJECT_NAME}-${ENVIRONMENT}-api" ]
     exit 1
 fi
 
-# Ask before deleting anything
+# Ask before deleting anything (GitHub Actions has nobody to answer, so it skips this)
 echo "⚠️  This permanently deletes ${PROJECT_NAME}-${ENVIRONMENT}, including all saved conversations."
-read -r -p "Type '$ENVIRONMENT' to continue: " CONFIRM
-if [ "$CONFIRM" != "$ENVIRONMENT" ]; then
-    echo "Cancelled. Nothing was deleted."
-    exit 1
+if [ "${GITHUB_ACTIONS:-}" != "true" ]; then
+    read -r -p "Type '$ENVIRONMENT' to continue: " CONFIRM
+    if [ "$CONFIRM" != "$ENVIRONMENT" ]; then
+        echo "Cancelled. Nothing was deleted."
+        exit 1
+    fi
 fi
 
 echo "📦 Emptying S3 buckets..."
-
-# Get AWS Account ID for bucket names
-AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
 
 # Get bucket names with account ID
 FRONTEND_BUCKET="${PROJECT_NAME}-${ENVIRONMENT}-frontend-${AWS_ACCOUNT_ID}"
@@ -70,6 +73,12 @@ else
 fi
 
 echo "🔥 Running terraform destroy..."
+
+# Terraform reads the Lambda zip even when destroying, so create a placeholder if it is missing
+if [ ! -f "../backend/lambda-deployment.zip" ]; then
+    echo "Creating dummy lambda package for destroy operation..."
+    echo "dummy" | zip ../backend/lambda-deployment.zip -
+fi
 
 # Run terraform destroy with auto-approve
 if [ "$ENVIRONMENT" = "prod" ] && [ -f "prod.tfvars" ]; then

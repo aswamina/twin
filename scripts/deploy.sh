@@ -24,7 +24,9 @@ echo "📦 Building Lambda package..."
 
 # 2. Terraform workspace & apply
 cd terraform
-terraform init -input=false
+# State is kept in S3 (see terraform/backend.tf)
+AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+terraform init -input=false -backend-config="bucket=twin-terraform-state-${AWS_ACCOUNT_ID}"
 
 # Match the whole name, so that "dev" does not match a workspace such as "dev2"
 if ! terraform workspace list | sed 's/^[* ]*//' | grep -qx "$ENVIRONMENT"; then
