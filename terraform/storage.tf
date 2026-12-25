@@ -48,6 +48,16 @@ resource "aws_s3_bucket_website_configuration" "frontend" {
   }
 }
 
+# S3 can take a few seconds to turn off the public access block on a new bucket. Until
+# then, it rejects the public policy below with AccessDenied, so wait once.
+resource "terraform_data" "wait_for_public_access" {
+  triggers_replace = aws_s3_bucket_public_access_block.frontend.id
+
+  provisioner "local-exec" {
+    command = "sleep 30"
+  }
+}
+
 resource "aws_s3_bucket_policy" "frontend" {
   bucket = aws_s3_bucket.frontend.id
 
@@ -64,5 +74,5 @@ resource "aws_s3_bucket_policy" "frontend" {
     ]
   })
 
-  depends_on = [aws_s3_bucket_public_access_block.frontend]
+  depends_on = [terraform_data.wait_for_public_access]
 }
